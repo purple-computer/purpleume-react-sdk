@@ -1,0 +1,9 @@
+body { margin: 0; padding: 16px; font: 16px/1.5 system-ui, sans-serif; background: #f5f4f8; color: #1d1a2b; }
+form, .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+input, select, button { font: inherit; padding: 6px 12px; }
+button[aria-pressed='true'] { background: #4c2fb3; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+figure { position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #2a2637; }
+figure video { width: 100%; height: 100%; object-fit: cover; }
+figcaption { position: absolute; left: 8px; bottom: 8px; padding: 0 8px; border-radius: 4px; background: rgb(0 0 0 / 60%); color: #fff; }
+.error { color: #a3122b; }
