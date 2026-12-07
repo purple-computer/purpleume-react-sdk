@@ -38,7 +38,7 @@ for (const f of readdirSync(dist).filter((n) => n.endsWith('.d.ts'))) {
 
 // What went wrong before it is published.
 const names = [
-  'AudioTrack', 'RoomAudio', 'RoomProvider', 'VideoTrack', 'useCamera', 'useLocalParticipant', 'useMediaDevices', 'useMicrophone', 'useModeration',
+  'AudioTrack', 'RoomAudio', 'RoomProvider', 'VideoTrack', 'useCamera', 'useLocalParticipant', 'useMediaDevices', 'useMessages', 'useMicrophone', 'useModeration',
   'useParticipants', 'usePlaybackBlocked', 'useRemoteParticipants', 'useRoom', 'useRoomEvent', 'useRoomStats', 'useScreenShare', 'useTracks',
 ];
 const same = (mod, file) => {

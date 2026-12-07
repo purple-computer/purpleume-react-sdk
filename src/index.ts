@@ -7,6 +7,7 @@ export { RoomProvider, type RoomProviderProps } from './RoomProvider.js';
 export {
   useLocalParticipant,
   useMediaDevices,
+  useMessages,
   useModeration,
   useParticipants,
   usePlaybackBlocked,
@@ -15,7 +16,10 @@ export {
   useRoomEvent,
   useRoomStats,
   useTracks,
+  type ReceivedMessage,
   type UseMediaDevicesResult,
+  type UseMessagesOptions,
+  type UseMessagesResult,
   type UseModerationResult,
   type UsePlaybackBlockedResult,
   type UseRoomResult,

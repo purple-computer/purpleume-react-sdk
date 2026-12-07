@@ -146,6 +146,29 @@ return blocked ? <button onClick={() => resume()}>Turn on the sound</button> : n
 `useRoomEvent('moderation', (e) => ...)` listens to any [room event](https://purpleume.com/docs/web-sdk/) without missing the
 first ones after joining. `useRoomStats(intervalMs)` returns round-trip time, loss and bitrates.
 
+## Messages
+
+Small text messages between the people in the room: chat, a raised hand, live transcription.
+
+```tsx
+<RoomProvider getToken={getToken} options={{ messages: true }}>
+  <Chat />
+</RoomProvider>;
+
+function Chat() {
+  const { messages, send, canSend } = useMessages('chat');
+  return (
+    <>
+      <ul>{messages.map((m) => <li key={m.id}>{m.from?.identity}: {m.payload}</li>)}</ul>
+      <button disabled={!canSend} onClick={() => send('Hello').catch(() => alert('Not sent'))}>Say hello</button>
+    </>
+  );
+}
+```
+
+Messages are not stored: the list holds what arrived while the component was mounted and what it sent. `state`
+says when messages are away (`connecting`) and back (`open`); what others sent in between is missed.
+
 ## Next.js
 
 The package is marked `'use client'`. Use it from client components; importing and prerendering it on the

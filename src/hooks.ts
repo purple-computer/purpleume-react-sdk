@@ -1,10 +1,14 @@
 import type {
   DisconnectReason,
+  MessagesState,
   ModerationStatusEvent,
   Room,
   RoomEventListener,
   RoomEventName,
+  RoomMessageEvent,
   RoomStats,
+  SendMessageOptions,
+  SentMessage,
   TrackSource,
 } from '@purpleume/rtc';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -158,6 +162,105 @@ export function useRoomEvent<E extends RoomEventName>(event: E, handler: RoomEve
   });
   // A layout effect, so that it is there before the provider's effect joins.
   useIsomorphicLayoutEffect(() => session.on(event, (e) => latest.current(e)), [session, event]);
+}
+
+/** Options of {@link useMessages}. */
+export interface UseMessagesOptions {
+  /** How many messages to keep; the oldest go first. Default 200. */
+  limit?: number;
+}
+
+/** One entry of {@link UseMessagesResult.messages}. */
+export interface ReceivedMessage extends RoomMessageEvent {
+  /** Different for every message: use it as `key`. */
+  readonly id: number;
+  /** You sent it, with `send` of this hook. */
+  readonly isLocal: boolean;
+}
+
+/** Result of {@link useMessages}. */
+export interface UseMessagesResult {
+  /** What arrived while this component was mounted, and what `send` has sent, oldest first. Empty again in the next room. */
+  readonly messages: readonly ReceivedMessage[];
+  /** `open` while messages can be sent. Needs `options={{ messages: true }}` on the provider. */
+  readonly state: MessagesState;
+  /** Messages are open and your token lets you send. */
+  readonly canSend: boolean;
+  /** Send to everyone else, or to the identities in `to`. The topic is the hook's. Rejects when it was not sent. */
+  readonly send: (payload: string, options?: Pick<SendMessageOptions, 'to'>) => Promise<SentMessage>;
+}
+
+interface MessageLog {
+  readonly room: Room | undefined;
+  readonly topic: string | undefined;
+  readonly list: readonly ReceivedMessage[];
+}
+
+const NO_MESSAGES: readonly ReceivedMessage[] = [];
+let nextMessageId = 1;
+
+/**
+ * The messages of the room: all of them, or those with one topic. Messages are
+ * not stored, so it starts empty.
+ */
+export function useMessages(topic?: string, options: UseMessagesOptions = {}): UseMessagesResult {
+  const session = useSession('useMessages');
+  const { limit = 200 } = options;
+  const room = useStore(session)?.room;
+  const keep = useRef(limit);
+  useIsomorphicLayoutEffect(() => {
+    keep.current = limit;
+  });
+
+  const getState = (): MessagesState => session.getSnapshot().store?.room.messagesState ?? 'off';
+  const subscribe = useCallback(
+    (changed: () => void) => {
+      const offSession = session.subscribe(changed);
+      const offEvent = session.on('messagesState', changed);
+      return () => {
+        offSession();
+        offEvent();
+      };
+    },
+    [session],
+  );
+  const state = useSyncExternalStore(subscribe, getState, getState);
+
+  const [log, setLog] = useState<MessageLog>({ room: undefined, topic: undefined, list: NO_MESSAGES });
+  const add = useCallback((from: Room, forTopic: string | undefined, message: Omit<ReceivedMessage, 'id'>) => {
+    const entry = { ...message, id: nextMessageId++ };
+    setLog((l) => {
+      const before = l.room === from && l.topic === forTopic ? l.list : NO_MESSAGES;
+      return { room: from, topic: forTopic, list: [...before, entry].slice(-Math.max(1, keep.current)) };
+    });
+  }, []);
+
+  // A layout effect, as in useRoomEvent.
+  useIsomorphicLayoutEffect(
+    () =>
+      session.on('message', (m) => {
+        const now = session.getSnapshot().store?.room;
+        if (now && (topic === undefined || m.topic === topic)) add(now, topic, { ...m, isLocal: false });
+      }),
+    [session, topic, add],
+  );
+
+  const send = useCallback(
+    async (payload: string, { to }: Pick<SendMessageOptions, 'to'> = {}): Promise<SentMessage> => {
+      const now = session.getSnapshot().store?.room;
+      if (!now) throw new Error('not in a room');
+      const about = topic === undefined ? {} : { topic };
+      const sent = await now.sendMessage(payload, { ...about, ...(to === undefined ? {} : { to }) });
+      const { sid, identity } = now.localParticipant;
+      add(now, topic, { payload, ...about, from: { sid, identity }, sentAt: Date.now(), isLocal: true });
+      return sent;
+    },
+    [session, topic, add],
+  );
+
+  const messages = room !== undefined && log.room === room && log.topic === topic ? log.list : NO_MESSAGES;
+  const canSend = state === 'open' && room?.localParticipant.permissions.canSendMessages !== false;
+  return useMemo(() => ({ messages, state, canSend, send }), [messages, state, canSend, send]);
 }
 
 /** A summary of the connection, taken every `intervalMs` (default 2000) while connected. */
