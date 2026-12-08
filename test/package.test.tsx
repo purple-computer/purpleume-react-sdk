@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // npm publish runs prepublishOnly: a publish from a stale dist or with failing
-// tests stops there (O3 W7). The repository is the public one of this package.
+// tests stops there. The repository is the public one of this package.
 const pkg = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')) as {
   scripts?: Record<string, string>;
   repository?: { url?: string };

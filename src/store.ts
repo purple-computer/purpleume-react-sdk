@@ -10,7 +10,7 @@ import type {
   TrackEndedEvent,
   TrackSource,
 } from '@purpleume/rtc';
-import type { ParticipantState, TrackState } from './types.js';
+import type { ParticipantState, TrackModerationPause, TrackState } from './types.js';
 
 /** What a camera, microphone or screen share is doing on behalf of the hooks. */
 export interface ControlState {
@@ -225,9 +225,13 @@ export class RoomStore {
       source: pub.source,
       isLocal,
       muted: pub.muted,
+      // Read loosely: @purpleume/rtc 0.1.0-beta.2 and earlier do not have it.
+      mutedByServer: isLocal && (pub as { mutedByServer?: boolean }).mutedByServer === true,
       paused: remote?.paused ?? false,
       subscribed: remote?.subscribed ?? true,
       moderation: pub.moderation,
+      // Read loosely: @purpleume/rtc 0.1.0-beta.2 and earlier do not have it.
+      moderationPause: (pub as { moderationPause?: TrackModerationPause | undefined }).moderationPause,
       flag: pub.moderation === 'flagged' ? this.flags.get(pub.sid) : undefined,
       track: pub.track,
       publication: pub,

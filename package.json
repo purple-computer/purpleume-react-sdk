@@ -1,6 +1,6 @@
 {
   "name": "@purpleume/react",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "React hooks and components for purpleUMe real-time video rooms with built-in video moderation.",
   "license": "Apache-2.0",
   "author": "Purple Computer, Inc. <support@purpleume.com>",
@@ -52,7 +52,7 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
-    "@purpleume/rtc": "^0.1.0-beta.2",
+    "@purpleume/rtc": "^0.1.0-beta.3",
     "react": ">=18.2.0"
   },
   "publishConfig": {
@@ -60,7 +60,7 @@
     "tag": "beta"
   },
   "devDependencies": {
-    "@purpleume/rtc": "0.1.0-beta.2",
+    "@purpleume/rtc": "0.1.0-beta.3",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

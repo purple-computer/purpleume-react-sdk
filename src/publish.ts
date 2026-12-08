@@ -37,6 +37,13 @@ export interface UsePublishResult<Options> {
 /** Result of {@link useCamera} and {@link useMicrophone}. */
 export interface UseCaptureResult<Options> extends UsePublishResult<Options> {
   readonly muted: boolean;
+  /**
+   * The server muted the track (for example a host): `muted` is true and only
+   * the server can unmute it. Show it, for example "Muted by the host".
+   * `setMuted(true)` still works and keeps the track muted after the server
+   * lifts its mute; `setMuted(false)` rejects with code `forbidden`.
+   */
+  readonly mutedByServer: boolean;
   /** Keep the track published but send nothing. The recording indicator stays on. */
   readonly setMuted: (muted: boolean) => Promise<void>;
 }
@@ -86,17 +93,21 @@ function usePublish<Options>(
       run('toggle', async (local) => {
         const now = local.getPublication(source);
         if (!now) await begin(local);
-        else if (mutes) await local.setMuted(source, !now.muted);
+        // Your own mute, not the server's: while the server mutes the track,
+        // toggling says whether it stays muted once the server lifts its mute.
+        // (@purpleume/rtc 0.1.0-beta.2 and earlier have no `mutedByPublisher`: `muted` then.)
+        else if (mutes) await local.setMuted(source, !((now as { mutedByPublisher?: boolean }).mutedByPublisher ?? now.muted));
         else await local.unpublish(source);
       }),
     [run, begin, source, mutes],
   );
 
   const muted = track?.muted ?? false;
+  const mutedByServer = track?.mutedByServer ?? false;
   const enabled = track !== undefined && !muted;
   return useMemo(
-    () => ({ track, enabled, muted, pending, error, start, stop, toggle, setMuted }),
-    [track, enabled, muted, pending, error, start, stop, toggle, setMuted],
+    () => ({ track, enabled, muted, mutedByServer, pending, error, start, stop, toggle, setMuted }),
+    [track, enabled, muted, mutedByServer, pending, error, start, stop, toggle, setMuted],
   );
 }
 

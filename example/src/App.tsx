@@ -149,7 +149,7 @@ const Tiles = memo(function Tiles({ participant }: { participant: ParticipantSta
 
 function Tile({ label, identity, track }: { label: string; identity: string; track: TrackState | undefined }) {
   // `flag` says what for, when the verdict came after joining.
-  const note = track?.moderation === 'flagged' ? ` · flagged${track.flag ? `: ${track.flag.category}` : ''}` : track?.paused ? ' · paused, weak connection' : track?.muted ? ' · camera off' : '';
+  const note = track?.moderation === 'flagged' ? ` · flagged${track.flag ? `: ${track.flag.category}` : ''}` : track?.moderation === 'paused' ? ' · not checked (moderation paused)' : track?.paused ? ' · paused, weak connection' : track?.muted ? ' · camera off' : '';
   return (
     <figure data-identity={identity} data-source={track?.source ?? 'none'}>
       {track && <VideoTrack track={track} />}

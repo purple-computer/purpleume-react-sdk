@@ -113,10 +113,12 @@ Use `identity` (not `sid`) as the `key` of a participant: after a long outage th
 ## Camera, microphone, screen
 
 `useCamera(defaults)`, `useMicrophone(defaults)` and `useScreenShare(defaults)` return `track`, `enabled`, `pending`,
-`error`, `start(options)`, `stop()` and `toggle()`; the first two also `muted` and `setMuted(muted)`.
+`error`, `start(options)`, `stop()` and `toggle()`; the first two also `muted`, `mutedByServer` and `setMuted(muted)`.
 
 - The camera's `toggle()` publishes and unpublishes, so the camera light goes off. The microphone's publishes it the
   first time and then mutes and unmutes, which is immediate.
+- `mutedByServer`: the server muted the track (for example a host) and only the server can unmute it; show it. The
+  microphone's `toggle()` then sets your own mute, which keeps the track muted after the server lifts its mute.
 - `start({ deviceId })` while published replaces the device. `useMediaDevices('videoinput')` lists them.
 - Components share one state: two buttons with `useCamera()` agree, and a double click starts one camera.
 - A failure is in `error` until the next operation, and also rejects the promise, which you need not catch.
@@ -131,8 +133,14 @@ When moderation flags a video, `VideoTrack` is blurred or black until the flag c
 The SDK does that with the element's CSS `filter`, so `style.filter` is not available on `VideoTrack`, and a stylesheet
 must not set `filter` on the element with `!important`. Put a filter on an element around it.
 
-`TrackState.moderation` says `clear`, `flagged`, `unavailable` or `off`, and `flag` what for. `useModeration()` says
+`TrackState.moderation` says `clear`, `flagged`, `unavailable`, `off` or `paused`, and `flag` what for. `useModeration()` says
 whether moderation is available at all.
+
+`paused` means the account's moderation is paused (the Free plan's monthly moderation minutes or its free allowance are
+used up, or the sign-up is under review): no video is analysed (with fail mode `open` it keeps flowing, with `closed` the
+server holds it back), and `VideoTrack` shows no blur or cover. `TrackState.moderationPause` holds `{ reason, resumesAt }` (`reason` is `'quota'` or `'review'`; `resumesAt` a
+`Date` when known). What to do with video that is not analysed is your choice: hold it back from public view or show a
+notice. `useRoomEvent('moderation', ...)` also receives `state: 'paused'` and `'resumed'`.
 
 Browsers may refuse to play sound before the user has interacted with the page:
 
