@@ -13,7 +13,7 @@ import type {
 } from '@purpleume/rtc';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useIsomorphicLayoutEffect } from './layout.js';
-import { useSession } from './RoomProvider.js';
+import { useOptionalSession, useSession } from './RoomProvider.js';
 import type { Session } from './session.js';
 import { EMPTY, type RoomSnapshot, type RoomStore } from './store.js';
 import type { ConnectionState, ParticipantState, TrackReference, TrackState } from './types.js';
@@ -22,13 +22,13 @@ const nothing = (): void => undefined;
 const never = (): (() => void) => nothing;
 
 /** @internal The store of the current room. */
-export function useStore(session: Session): RoomStore | undefined {
-  const get = (): RoomStore | undefined => session.getSnapshot().store;
-  return useSyncExternalStore(session.subscribe, get, get);
+export function useStore(session: Session | undefined): RoomStore | undefined {
+  const get = (): RoomStore | undefined => session?.getSnapshot().store;
+  return useSyncExternalStore(session ? session.subscribe : never, get, get);
 }
 
 /** @internal One value of the current room's snapshot. `select` must return a value that only changes when it differs. */
-export function useSnapshot<T>(session: Session, select: (s: RoomSnapshot) => T): T {
+export function useSnapshot<T>(session: Session | undefined, select: (s: RoomSnapshot) => T): T {
   const store = useStore(session);
   const get = (): T => select(store ? store.getSnapshot() : EMPTY);
   return useSyncExternalStore(store ? store.subscribe : never, get, get);
@@ -298,9 +298,15 @@ export interface UseMediaDevicesResult {
   readonly refresh: () => void;
 }
 
-/** The cameras, microphones or speakers, kept up to date. */
+/**
+ * The cameras, microphones or speakers, kept up to date. Works inside and
+ * outside {@link RoomProvider}: outside one it serves a device picker before
+ * joining. Browsers give the devices' ids and labels only after the page has
+ * been allowed to use the camera or microphone: call `refresh` after asking
+ * (for example after a `getUserMedia` preview).
+ */
 export function useMediaDevices(kind: MediaDeviceKind): UseMediaDevicesResult {
-  const session = useSession('useMediaDevices');
+  const session = useOptionalSession();
   const [state, setState] = useState<{ devices: readonly MediaDeviceInfo[]; error: Error | undefined }>({ devices: [], error: undefined });
   const [round, setRound] = useState(0);
   const refresh = useCallback(() => setRound((n) => n + 1), []);

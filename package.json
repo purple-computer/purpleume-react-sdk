@@ -1,6 +1,6 @@
 {
   "name": "@purpleume/react",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "React hooks and components for purpleUMe real-time video rooms with built-in video moderation.",
   "license": "Apache-2.0",
   "author": "Purple Computer, Inc. <support@purpleume.com>",

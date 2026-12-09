@@ -47,6 +47,11 @@ export function RoomProvider(props: RoomProviderProps): ReactElement {
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }
 
+/** @internal The session of the enclosing provider, `undefined` outside one. */
+export function useOptionalSession(): Session | undefined {
+  return useContext(SessionContext);
+}
+
 /** @internal */
 export function useSession(hook: string): Session {
   const session = useContext(SessionContext);

@@ -119,7 +119,8 @@ Use `identity` (not `sid`) as the `key` of a participant: after a long outage th
   first time and then mutes and unmutes, which is immediate.
 - `mutedByServer`: the server muted the track (for example a host) and only the server can unmute it; show it. The
   microphone's `toggle()` then sets your own mute, which keeps the track muted after the server lifts its mute.
-- `start({ deviceId })` while published replaces the device. `useMediaDevices('videoinput')` lists them.
+- `start({ deviceId })` while published replaces the device. `useMediaDevices('videoinput')` lists them, also outside
+  `<RoomProvider>` for a device picker before joining (call its `refresh` once the page may use the camera).
 - Components share one state: two buttons with `useCamera()` agree, and a double click starts one camera.
 - A failure is in `error` until the next operation, and also rejects the promise, which you need not catch.
 - Call the screen share's `start()` or `toggle()` in a click handler; the browser opens its picker only then.
